@@ -136,7 +136,7 @@ jobs:
     with:
       project_id: prj_j3Q68ewElEvfU0a1tKzagjryRwAe
       project_name: chatex
-      production_domains: '["chatex.tsilva.eu","chatex-phi.vercel.app"]'
+      production_domains: '["chatex.tsilva.eu"]'
       promote: ${{ !inputs.stage_prebuilt }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
