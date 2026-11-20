@@ -39,7 +39,7 @@
     }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://chatex.tsilva.eu,https://chatex-phi.vercel.app,https://chatex-tsilvas-projects.vercel.app",
+    "ALLOWED_ORIGINS": "https://chatex.tsilva.eu,https://chatex-tsilvas-projects.vercel.app",
     "TRANSCRIPTION_PROVIDER": "openai",
     "OPENAI_MODEL": "gpt-live-transcribe",
     "ROOM_MAX_MINUTES": "60",

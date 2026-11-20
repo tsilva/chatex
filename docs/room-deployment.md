@@ -4,7 +4,7 @@ Implemented 2026-09-30. The mobile room app uses the OpenAI-backed Cloudflare Wo
 
 ## Deployed services
 
-- Frontend: https://chatex.tsilva.eu (Vercel project `tsilvas-projects/chatex`; fallback alias https://chatex-phi.vercel.app).
+- Frontend: https://chatex.tsilva.eu (Vercel project `tsilvas-projects/chatex`).
 - Backend: https://chatex-rooms.eng-tiago-silva.workers.dev (Cloudflare Worker `chatex-rooms`).
 - One SQLite-backed Durable Object per room; a second object coordinates the daily creation quota.
 - OpenAI `gpt-live-transcribe`, with low delay and a European Portuguese context hint. No language restriction is sent, preserving multilingual/code-switching input.
@@ -31,7 +31,7 @@ Ending or expiring a room deletes its Durable Object storage, closes provider/cl
 - WebSocket control/audio message and byte limits; at most 200 caption cards retained for reconnect.
 - These are private-trial bounds, not a complete public-service abuse or billing system.
 
-The frontend origin is explicitly allowed by the backend. Production Vercel aliases must be added to `ALLOWED_ORIGINS`; preview deployments are not authorized automatically. Room tokens are sent as WebSocket subprotocol credentials, not query strings. Host credentials are separate from public invitations. Browser membership tokens live in session storage, never in the invitation.
+The frontend origin is explicitly allowed by the backend. `ALLOWED_ORIGINS` includes the custom production domain and the protected Vercel URL used for testing. Preview deployments require explicit authorization. Room tokens are sent as WebSocket subprotocol credentials, not query strings. Host credentials are separate from public invitations. Browser membership tokens live in session storage, never in the invitation.
 
 ## Commands
 
