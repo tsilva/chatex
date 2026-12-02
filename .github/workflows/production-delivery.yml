@@ -132,7 +132,7 @@ jobs:
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))) &&
       (always() && github.ref == 'refs/heads/main' && needs.worker-code.result == 'success' && ((inputs.stage_prebuilt && needs.deliver.result == 'skipped') || (!inputs.stage_prebuilt && needs.deliver.result == 'success')))
-    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@22bb600ee7e3b22d238b284c132a3ad64a968719
+    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@ffac62436eb8fb235c0e4458edae45b4564e71da
     with:
       project_id: prj_j3Q68ewElEvfU0a1tKzagjryRwAe
       project_name: chatex
