@@ -132,11 +132,14 @@ jobs:
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))) &&
       (always() && github.ref == 'refs/heads/main' && needs.worker-code.result == 'success' && ((inputs.stage_prebuilt && needs.deliver.result == 'skipped') || (!inputs.stage_prebuilt && needs.deliver.result == 'success')))
-    uses: tsilva/.github/.github/workflows/vercel-prebuilt.yml@22bb600ee7e3b22d238b284c132a3ad64a968719
+    uses: tsilva/.github/.github/workflows/production-sentry-static-prebuilt.yml@main
     with:
+      browser_sources: '["web/app.js","web/audio-worklet.js"]'
+      public_environment: '["PUBLIC_SENTRY_DSN"]'
       project_id: prj_j3Q68ewElEvfU0a1tKzagjryRwAe
       project_name: chatex
       production_domains: '["chatex.tsilva.eu"]'
       promote: ${{ !inputs.stage_prebuilt }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
