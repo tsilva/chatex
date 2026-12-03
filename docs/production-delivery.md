@@ -28,3 +28,7 @@ Chatex first deploys Worker code in a separate app-owned job with only its exist
 ## Staging a prebuilt deployment
 
 Use **Actions → Production delivery → Run workflow → main** with **stage_prebuilt** selected to build and verify a Vercel deployment while production domains keep serving the live release. Leave the option clear for a production delivery.
+
+## Sentry release monitoring
+
+The Production build supplies `PUBLIC_SENTRY_DSN` from public Config. The shared workflow seals browser source maps, then uploads them to `tsilva/chatex` under the exact deployment commit using the trusted Production job. Promotion requires Sentry to confirm the upload. The app build and Vercel runtime never receive the upload key.
