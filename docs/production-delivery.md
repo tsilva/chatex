@@ -32,3 +32,10 @@ Use **Actions → Production delivery → Run workflow → main** with **stage_p
 ## Sentry release monitoring
 
 The Production build supplies `PUBLIC_SENTRY_DSN` from public Config. The shared workflow seals browser source maps, then uploads them to `tsilva/chatex` under the exact deployment commit using the trusted Production job. Promotion requires Sentry to confirm the upload. The app build and Vercel runtime never receive the upload key.
+
+## Production analytics
+
+A separate trusted sync copies `PUBLIC_GA_MEASUREMENT_ID` from the Chatex
+Production vault root to Vercel as public Config. The browser loads GA4 only
+after a visitor opts in on `chatex.tsilva.eu`. The page-view event uses the site
+root and hostname, with no room URL, invitation parameters, or referrer.
