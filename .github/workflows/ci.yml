@@ -24,20 +24,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up pnpm from package.json
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        with:
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - name: Set up Node, pnpm, and locked dependencies
+        uses: tsilva/.github/.github/actions/setup-node-pnpm@aa93a1f3e7d45cc53bdbe13d0c818c5f379c0306
         with:
           node-version: '22'
-          cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Typecheck Worker
         run: pnpm typecheck
