@@ -14,27 +14,8 @@ concurrency:
 jobs:
   validate:
     name: Build, typecheck, and room tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      WRANGLER_SEND_METRICS: 'false'
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Node, pnpm, and locked dependencies
-        uses: tsilva/.github/.github/actions/setup-node-pnpm@aa93a1f3e7d45cc53bdbe13d0c818c5f379c0306
-        with:
-          node-version: '22'
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Typecheck Worker
-        run: pnpm typecheck
-
-      - name: Test rooms and audio with mock provider
-        run: pnpm test:rooms
-
-      - name: Build frontend
-        run: pnpm build
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@03ec8cb8fd2ec391e504be05c9278c934937471c
+    with:
+      node-version: '22'
+      cache-dependency-path: pnpm-lock.yaml
+      timeout-minutes: 10
