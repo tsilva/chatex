@@ -30,3 +30,7 @@ The shared API key must stay on the server; it is not part of the client design.
 Simplified after user feedback on 2026-09-30: removed slogans, sample conversations on the landing page, repeated explanations, decorative recording graphics, participant filters, the duplicate repeat action, and visible housekeeping controls. The landing has two actions; joining has a name and microphone switch; waiting has the QR and participant readiness; the room prioritizes captions. Host/guest preview controls sit outside the app screen.
 
 Proposed visual system: warm neutral backgrounds, deep green primary actions, system sans-serif, 22–23 px caption text with larger-text control, and names plus stable colors. All copy is written for Portuguese from Portugal. The intended reader should evaluate legibility and simultaneous-speaker presentation before the implementation is finalized.
+
+## License
+
+[MIT License](../LICENSE).

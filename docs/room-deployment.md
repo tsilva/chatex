@@ -35,7 +35,7 @@ The frontend origin is explicitly allowed by the backend. `ALLOWED_ORIGINS` incl
 
 ## Commands
 
-Dependencies use pinned pnpm versions with a seven-day release-age cutoff and exotic dependency blocking. Only esbuild/workerd install scripts are allowed.
+Dependencies use pinned pnpm versions with a 24-hour release-age cutoff and exotic dependency blocking. Only esbuild/workerd install scripts are allowed.
 
 ```sh
 pnpm install --frozen-lockfile

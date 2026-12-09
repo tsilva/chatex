@@ -15,3 +15,7 @@ Approved direction: Portuguese azulejo tile, a speech bubble with two caption st
 The ICO contains 16, 32 and 48 px frames. Apple touch and Open Graph exports use an opaque ivory background; source artwork and other PNG exports preserve transparency. Web manifest icons declare `purpose: any`, with app scope and start URL `/`. These graphics do not add offline support.
 
 `preview.png` shows light, ivory, dark and checkerboard composites, 128/256 px logo previews and favicon detail. No store assets are included.
+
+## License
+
+[MIT License](../../LICENSE).
