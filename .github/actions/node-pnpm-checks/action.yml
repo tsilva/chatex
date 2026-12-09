@@ -1,0 +1,20 @@
+name: Run repository checks
+description: Run the repository-specific CI commands.
+runs:
+  using: composite
+  steps:
+  - name: Typecheck Worker
+    run: pnpm typecheck
+    shell: bash -e {0}
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+  - name: Test rooms and audio with mock provider
+    run: pnpm test:rooms
+    shell: bash -e {0}
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+  - name: Build frontend
+    run: pnpm build
+    shell: bash -e {0}
+    env:
+      WRANGLER_SEND_METRICS: 'false'
