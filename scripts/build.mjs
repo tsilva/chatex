@@ -1,5 +1,5 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-const backend = process.env.CHATEX_API_URL || 'http://127.0.0.1:8787';
+const backend = process.env.PUBLIC_CHATEX_API_URL || process.env.CHATEX_API_URL || 'http://127.0.0.1:8787';
 const url = new URL(backend);
 if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname)) throw new Error('CHATEX_API_URL must use HTTPS');
 await mkdir('dist', { recursive: true });
