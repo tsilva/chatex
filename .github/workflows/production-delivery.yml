@@ -120,26 +120,14 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-runtime-sync.yml@a160737d516e003eb882635058702e6ee89abce1
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    with:
+      operation: sync
     secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
-  sync-analytics:
-    name: Sync public GA4 Config to Vercel
-    needs: deliver
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    uses: tsilva/.github/.github/workflows/production-delivery.yml@68ce6c5b13e2f61a1767f9951464d0065b678126
-    with:
-      ga4_config_only: true
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
   publish:
-    needs: [worker-code, deliver, sync-analytics]
+    needs: [worker-code, deliver]
     if: >-
       (github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -152,13 +140,13 @@ jobs:
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))) &&
       (always() && github.ref == 'refs/heads/main' && needs.worker-code.result == 'success' &&
-        ((inputs.stage_prebuilt && needs.deliver.result == 'skipped' && needs.sync-analytics.result == 'skipped') ||
-         (!inputs.stage_prebuilt && needs.deliver.result == 'success' && needs.sync-analytics.result == 'success')))
+        ((inputs.stage_prebuilt && needs.deliver.result == 'skipped') ||
+         (!inputs.stage_prebuilt && needs.deliver.result == 'success')))
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-sentry-fleet-prebuilt.yml@d1b7e580319cf6024116468bb5f06d55157cf773
+    uses: tsilva/.github/.github/workflows/broker-sentry.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
     with:
       project_id: prj_j3Q68ewElEvfU0a1tKzagjryRwAe
       project_name: chatex
@@ -166,5 +154,3 @@ jobs:
       public_environment: '["PUBLIC_SENTRY_DSN","PUBLIC_GA_MEASUREMENT_ID","PUBLIC_CHATEX_API_URL"]'
       browser_sources: '["web/app.js","web/audio-worklet.js"]'
       promote: ${{ !inputs.stage_prebuilt }}
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
