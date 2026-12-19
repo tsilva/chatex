@@ -9,8 +9,9 @@ const qr = await readFile('node_modules/qrcode-generator/dist/qrcode.mjs');
 const version = createHash('sha256').update(qr).digest('hex');
 await writeFile('dist/qr.mjs', qr);
 const app = await readFile('dist/app.js', 'utf8');
-const specifier = "'./qr.mjs'";
-if (app.split(specifier).length !== 2) throw new Error('Expected one QR module import');
-await writeFile('dist/app.js', app.replace(specifier, `'./qr.mjs?v=${version}'`));
+// Production instrumentation may change the import's quote style.
+const qrImport = /\bfrom\s*(["'])\.\/qr\.mjs\1/g;
+if ([...app.matchAll(qrImport)].length !== 1) throw new Error('Expected one QR module import');
+await writeFile('dist/app.js', app.replace(qrImport, match => match.replace('./qr.mjs', `./qr.mjs?v=${version}`)));
 await writeFile('dist/config.js', `window.CHATEX_CONFIG = ${JSON.stringify({ api: url.origin })};\n`);
 console.log(`Frontend built for ${url.origin}`);
