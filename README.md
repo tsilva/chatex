@@ -6,6 +6,13 @@
   <!-- repo-tagline:end -->
 </p>
 
+<p align="center">
+  <a href="https://github.com/tsilva/chatex/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/chatex/ci.yml?branch=main&amp;label=CI" alt="CI workflow status on main" /></a>
+  <a href="https://github.com/tsilva/chatex/actions/workflows/production-delivery.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/chatex/production-delivery.yml?branch=main&amp;label=Deploy" alt="Production delivery workflow status on main" /></a>
+  <a href="https://github.com/tsilva/chatex/blob/main/docs/development.md"><img src="https://img.shields.io/badge/Node.js-22%2B-blue" alt="Node.js 22+" /></a>
+  <a href="https://github.com/tsilva/chatex/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license" /></a>
+</p>
+
 Chatex helps deaf people and their friends follow a conversation on their phones. Each speaker gets named live captions. Anyone can type a reply. Supported languages include European Portuguese.
 
 ## Start a conversation
