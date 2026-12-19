@@ -39,3 +39,15 @@ A separate trusted sync copies `PUBLIC_GA_MEASUREMENT_ID` from the Chatex
 Production vault root to Vercel as public Config. The browser loads GA4 only
 after a visitor opts in on `chatex.tsilva.eu`. The page-view event uses the site
 root and hostname, with no room URL, invitation parameters, or referrer.
+
+## Protected delivery through Cloudflare
+
+Keep Vercel Authentication enabled on `chatex.tsilva.eu`.
+The repository is public, but the deployed app requires Vercel sign-in.
+Set both `Cloudflare-CDN-Cache-Control` and `CDN-Cache-Control` to
+`no-store` on every path in `vercel.json`, including static files.
+
+After deployment or rollback, request `/` and a bundled asset twice without
+cookies or redirect following. Both must redirect to Vercel SSO with
+`Cache-Control: no-store`. Reject a cache hit, a challenge or public content.
+The separate room Worker keeps its existing access controls.
