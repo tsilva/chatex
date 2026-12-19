@@ -1,0 +1,15 @@
+name: Transfer Chatex deployment access
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+concurrency:
+  group: production-secret-delivery
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.actor_id == '26742' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    uses: tsilva/.github/.github/workflows/chatex-worker-import.yml@0cddecf01de36d04029b9b79dff4479b319259b2
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
