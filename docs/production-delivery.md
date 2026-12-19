@@ -94,6 +94,10 @@ workflow publishes the following files to `assets-chatex.tsilva.eu`
 using immutable release URLs. Browser code, QR module and stylesheet are public.
 Keep the audio worklet and runtime configuration on the application origin.
 
+The frontend build appends the QR module’s SHA-256 in `?v=` to its import.
+The publisher checks the exact import and a Cloudflare cache hit for that
+version before promotion.
+
 Require matching asset hashes, CORS and cache headers before promotion.
 After deployment or rollback, verify signed-in rendering and CDN cache hits.
 Signed-out visits to the app must still redirect to Vercel SSO with
