@@ -116,7 +116,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/chatex-worker.yml@0cddecf01de36d04029b9b79dff4479b319259b2
+    uses: tsilva/.github/.github/workflows/chatex-worker.yml@3d8f5251ebf28b17ece9c95f79af050ef7961c58
     with:
       artifact: ${{ needs.worker-build.outputs.artifact }}
       digest: ${{ needs.worker-build.outputs.digest }}
@@ -139,7 +139,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@0cddecf01de36d04029b9b79dff4479b319259b2
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@3d8f5251ebf28b17ece9c95f79af050ef7961c58
     with:
       operation: sync
 
@@ -163,7 +163,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-sentry.yml@0cddecf01de36d04029b9b79dff4479b319259b2
+    uses: tsilva/.github/.github/workflows/broker-sentry.yml@3d8f5251ebf28b17ece9c95f79af050ef7961c58
     with:
       project_id: prj_j3Q68ewElEvfU0a1tKzagjryRwAe
       project_name: chatex
