@@ -1,6 +1,9 @@
 # Production delivery
 
-A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After secret scanning, it calls `production-runtime-sync.yml` in public `tsilva/.github`. That entry point calls the trusted workflow at a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. The separate `production-sentry-fleet-prebuilt.yml` entry point builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
+Successful push CI on `main` triggers `.github/workflows/production-delivery.yml`.
+The release checks the commit and scans for secrets. It uses pinned workflows
+from `tsilva/.github` to publish the room Worker, update its runtime key and
+deliver the prebuilt frontend. Keep automatic Vercel Git deployments disabled.
 
 Automatic delivery accepts only successful main-push CI from this repository,
 for the same SHA as the delivery run and the current head of `main`. The CI
@@ -10,20 +13,52 @@ superseded runs cannot deploy. Manual and secret-change relay dispatches remain
 available, but fail immediately if the latest exact-commit CI is not already
 successful. CI artifacts and caches are not imported into the trusted sync job.
 
-Infisical remains the source of application secrets. The shared GitHub reader has Viewer access to the assigned production vaults, and the completed rollout requires its server-side OIDC policy to match the exact approved reusable workflow revision, caller repository IDs, owner ID, main branch and Production context. The trusted `apps.json` selects the source vault and destination from the immutable caller repository ID; app files and inputs cannot change that mapping. The reader itself can access all assigned vaults inside the trusted job. The Infisical reader token stays in the trusted job, which sends the allowlisted values only to their configured Production destination. The Vercel deployment credential remains in this repository's GitHub Production environment.
+## Credential boundaries
 
-The shared [trust contract](https://github.com/tsilva/.github/blob/main/.github/actions/production-delivery/README.md) are authoritative. Source/destination mappings, credential handling and boundary tests are maintained centrally; no app code executes in the privileged job.
+Infisical holds the application keys and separate Cloudflare and Vercel
+deployment credentials. The shared GitHub OIDC reader has Viewer access to
+its assigned vaults. Its policy restricts repository and owner IDs, Production
+context, main-branch callers and pinned reusable workflows. Inside the trusted
+job the reader can reach multiple projects. The shared registry and exact
+caller checks limit which keys each operation may use.
 
-The workflow does not run on pull requests or forks, export `.env` files, upload secret artifacts, delete secret variables, or change preview/development variables. All required source keys and destination targets are checked before writes. Failed CI or sync prevents deployment. Existing production remains live on failure.
+Only the trusted Chatex Worker job reads `CLOUDFLARE_API_TOKEN` from
+`chatex-cloudflare-broker` at Production `/`. The frontend broker uses its
+own Vercel vault. Neither application build receives deployment credentials
+or an Infisical token. No GitHub Actions secret is needed for either provider.
 
-Automatic secret-change delivery uses a standalone Cloudflare Worker with a private GitHub App, independent of application deployments. Each vault's signed General webhook is restricted to `prod`, `/`, and `secrets.modified`. The relay receives event metadata and never fetches application secrets. It verifies raw-body HMACs and timestamps, stores pending routing metadata durably, coalesces bursts and retries dispatches during GitHub outages. A per-repository installation token starts only the fixed entry workflow on `main`. The relay endpoint is `https://production-deployment-relay.tsilva-production-delivery.workers.dev/infisical`. Webhook activation and per-app live verification are required before calling the automatic path operational.
+The shared [trust contract](https://github.com/tsilva/.github/blob/main/.github/actions/production-delivery/README.md)
+defines the mappings and tests. When changing the delivery workflow or Worker
+configuration, update the corresponding shared registration before adoption.
 
-Use **Actions → Production delivery → Run workflow → main** to recover after fixing a failed workflow. A relay acknowledgement confirms durable acceptance, and a GitHub dispatch acknowledgement confirms only that the run was accepted. Neither confirms deployment success. There is no polling schedule. Deployment credentials expire after one year and need rotation before expiry.
+## Release order and recovery
 
-Native Infisical syncs are disabled after this workflow has successfully replaced them. Updating a deployment credential in GitHub does not replace application keys in Infisical.
+1. A job without deployment credentials builds a single Worker module using
+   locked dependencies. The pinned `chatex-worker.yml` job verifies the artifact
+   against its run, commit, file name, size and digest before sending it to
+   Cloudflare. It never executes the module.
+2. The job publishes only to `chatex-rooms`, preserving existing variables,
+   Durable Object namespaces, rate limiting and secret bindings. It checks
+   the previous version and the new deployment, then writes only
+   `OPENAI_API_KEY` from `chatex-production` at Production `/`. It verifies
+   the binding metadata and Worker health without starting a transcription.
+3. `vercel-fleet.yml` syncs the public analytics setting. The separate
+   `broker-sentry.yml` workflow builds, stages, verifies and promotes the
+   frontend. Staging alone skips both Worker operations and the analytics sync.
 
+A failed check stops subsequent release steps. The Worker can already be live
+when a later step fails. Check its active version, health and previous bindings
+before retrying. For an authorized rollback, select the last verified compatible
+Worker version and the previous ready Vercel deployment independently. Recheck
+Worker health and the protected domain after recovery. Keep the two Cloudflare
+accounts separate. The room Worker credential must never manage the relay.
 
-Chatex first deploys Worker code in a separate app-owned job with only its existing Cloudflare credential and no OIDC permission. This job rechecks completed exact-commit CI, installs the locked dependencies, retains existing Worker secret bindings and checks health without a paid provider call. The trusted shared job then syncs only `OPENAI_API_KEY` to `chatex-rooms` in account `83e1ce4a70ea388693e8525a772ccefa`, verifies its metadata. A separate GitHub Actions job builds the exact frontend commit and verifies the prebuilt Vercel deployment before promotion. A staging-only run checks the frontend without deploying Worker code or syncing its secret. The relay runs in a different Cloudflare account, so the Chatex deployment token cannot replace it.
+Automatic secret-change delivery uses a standalone Cloudflare Worker with a private GitHub App, independent of application deployments. Each registered application vault's signed General webhook is restricted to `prod`, `/`, and `secrets.modified`. The relay receives event metadata and never fetches application secrets. It verifies raw-body HMACs and timestamps, stores pending routing metadata durably, coalesces bursts and retries dispatches during GitHub outages. A per-repository installation token starts only the fixed entry workflow on `main`. The relay endpoint is `https://production-deployment-relay.tsilva-production-delivery.workers.dev/infisical`. Webhook activation and per-app live verification are required before calling the automatic path operational.
+
+Use **Actions → Production delivery → Run workflow → main** to recover after fixing a failed workflow. A relay acknowledgement confirms durable acceptance, and a GitHub dispatch acknowledgement confirms only that the run was accepted. Neither confirms deployment success. There is no polling schedule. Check issuer expiry dates and rotate deployment credentials before expiry.
+
+Keep native Infisical syncs disabled for these bindings. Rotate deployment
+credentials in their respective Infisical projects and verify a full release.
 
 ## Staging a prebuilt deployment
 

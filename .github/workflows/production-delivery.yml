@@ -45,8 +45,8 @@ jobs:
     name: Check committed secrets before production delivery
     uses: ./.github/workflows/secret-scanning.yml
 
-  worker-code:
-    name: Deploy app Worker code without Infisical reader access
+  worker-build:
+    name: Build Worker code without deployment credentials
     needs: secrets
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -61,7 +61,9 @@ jobs:
         github.event.workflow_run.head_repository.id == github.repository_id))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
-    environment: Production
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.bundle.outputs.digest }}
     permissions:
       contents: read
       actions: read
@@ -85,25 +87,42 @@ jobs:
           cache: pnpm
       - if: "!inputs.stage_prebuilt"
         run: pnpm install --frozen-lockfile
-      - name: Recheck the commit before Worker code publication
+      - name: Bundle only the Worker module
         if: "!inputs.stage_prebuilt"
-        run: python3 .github/scripts/worker_delivery.py check
+        id: bundle
         env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Deploy Worker code with existing secret bindings retained
-        if: "!inputs.stage_prebuilt"
-        run: pnpm exec wrangler deploy --config worker/wrangler.jsonc --keep-vars
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
-      - name: Verify Worker health without a paid provider call
+          WRANGLER_WRITE_LOGS: 'false'
+        run: |
+          set -euo pipefail
+          pnpm exec wrangler deploy --dry-run --config worker/wrangler.jsonc --outdir "$RUNNER_TEMP/worker"
+          file="$RUNNER_TEMP/chatex-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.js"
+          cp "$RUNNER_TEMP/worker/index.js" "$file"
+          echo "digest=$(sha256sum "$file" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Publish the single unprivileged build artifact
+        id: upload
         if: "!inputs.stage_prebuilt"
-        run: python3 .github/scripts/worker_delivery.py worker-health
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/chatex-${{ github.run_id }}-${{ github.run_attempt }}.js
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
+
+  worker-publish:
+    needs: worker-build
+    if: github.ref == 'refs/heads/main' && !inputs.stage_prebuilt
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/chatex-worker.yml@0cddecf01de36d04029b9b79dff4479b319259b2
+    with:
+      artifact: ${{ needs.worker-build.outputs.artifact }}
+      digest: ${{ needs.worker-build.outputs.digest }}
 
   deliver:
-    needs: worker-code
+    needs: worker-publish
     if: >-
       (github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -120,14 +139,12 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@0cddecf01de36d04029b9b79dff4479b319259b2
     with:
       operation: sync
-    secrets:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   publish:
-    needs: [worker-code, deliver]
+    needs: [worker-build, deliver]
     if: >-
       (github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -139,14 +156,14 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))) &&
-      (always() && github.ref == 'refs/heads/main' && needs.worker-code.result == 'success' &&
+      (always() && github.ref == 'refs/heads/main' && needs.worker-build.result == 'success' &&
         ((inputs.stage_prebuilt && needs.deliver.result == 'skipped') ||
          (!inputs.stage_prebuilt && needs.deliver.result == 'success')))
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-sentry.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    uses: tsilva/.github/.github/workflows/broker-sentry.yml@0cddecf01de36d04029b9b79dff4479b319259b2
     with:
       project_id: prj_j3Q68ewElEvfU0a1tKzagjryRwAe
       project_name: chatex

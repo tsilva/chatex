@@ -51,7 +51,12 @@ The frontend build reads the Production Config
 It must point to the Worker origin listed above. The build still accepts
 `CHATEX_API_URL` locally and falls back to localhost for development.
 
-`pnpm secrets:sync:production` copies only `OPENAI_API_KEY` from Infisical `chatex-production`, Production `/`, to the pinned existing Worker through private stdin. It verifies secret metadata; Cloudflare cannot reveal the value for exact readback. Secret values are never copied into the static build or Wrangler config.
+Use the pinned [Production delivery](production-delivery.md) workflow for
+Worker publication and secret updates. Only its trusted job copies
+`OPENAI_API_KEY` from Infisical `chatex-production`, Production `/`, to the
+existing room Worker. Cloudflare returns binding metadata only. Verify health
+without a paid transcription. Keep credentials out of the frontend and Wrangler
+config. Use `pnpm test:production-sync` for local checks.
 
 For local work, follow [Local development](#local-development). Configure optional compatible-provider values explicitly in the local Worker environment. The development command bypasses automatic dotenv and `.dev.vars` loading.
 
