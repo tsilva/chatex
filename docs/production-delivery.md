@@ -43,8 +43,9 @@ configuration, update the corresponding shared registration before adoption.
    `OPENAI_API_KEY` from `chatex-production` at Production `/`. It verifies
    the binding metadata and Worker health without starting a transcription.
 3. `vercel-fleet.yml` syncs the public analytics setting. The separate
-   `broker-sentry.yml` workflow builds, stages, verifies and promotes the
-   frontend. Staging alone skips both Worker operations and the analytics sync.
+   `broker-sentry.yml` workflow publishes and verifies the frontend assets
+   before staging the sealed build. It verifies the deployment before
+   promotion. Staging alone skips both Worker operations and the analytics sync.
 
 A failed check stops subsequent release steps. The Worker can already be live
 when a later step fails. Check its active version, health and previous bindings
@@ -96,9 +97,10 @@ Keep the audio worklet and runtime configuration on the application origin.
 
 The frontend build appends the QR module’s SHA-256 in `?v=` to its import.
 The publisher checks the exact import and a Cloudflare cache hit for that
-version before promotion.
+version before staging.
 
-Require matching asset hashes, CORS and cache headers before promotion.
+Require matching hashes, CORS and cache headers before staging. A staged
+deployment can trigger a stylesheet request that caches a missing file.
 After deployment or rollback, verify signed-in rendering and CDN cache hits.
 Signed-out visits to the app must still redirect to Vercel SSO with
 `no-store` and no shared cache hit. Retain prior assets for rollback.
